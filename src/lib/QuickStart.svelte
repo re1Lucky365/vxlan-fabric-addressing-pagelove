@@ -44,7 +44,7 @@
       <span>Give your fabric a name and its <span class="mono">DC_ID</span> (the second octet of <span class="mono">10.&lt;DC_ID&gt;.0.0/16</span>). You get a private page at an unguessable address.</span>
       <form class="create-form" onsubmit={create}>
         <label class="field"><span>Network name</span><input bind:value={name} maxlength="80" placeholder="e.g. Sydney fabric" required></label>
-        <label class="field"><span>DC_ID</span><input bind:value={dcId} maxlength="3" pattern="[0-9]{1,3}" required title="Second octet: 10.<DC_ID>.x.x"></label>
+        <label class="field"><span>DC_ID</span><input bind:value={dcId} maxlength="3" pattern={"[0-9]{1,3}"} inputmode="numeric" required title="Second octet: 10.<DC_ID>.x.x"></label>
         <button class="btn" type="submit" disabled={busy}>{busy ? 'Creating…' : 'Create network'}</button>
       </form>
       {#if error}<p class="hint error">✖ {error}</p>{/if}

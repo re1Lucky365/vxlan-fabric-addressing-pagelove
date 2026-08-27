@@ -100,7 +100,7 @@
   {:else if tab === 'settings'}
     <form class="settings-form" onsubmit={saveSettings}>
       <label class="field"><span>Network name</span><input bind:value={editName} maxlength="80" required></label>
-      <label class="field"><span>DC_ID (second octet)</span><input bind:value={editDc} maxlength="3" pattern="[0-9]{1,3}" required></label>
+      <label class="field"><span>DC_ID (second octet)</span><input bind:value={editDc} maxlength="3" pattern={"[0-9]{1,3}"} inputmode="numeric" required></label>
       <button class="btn" type="submit">Save</button>
       {#if settingsMsg}<p class="hint">{settingsMsg}</p>{/if}
     </form>
