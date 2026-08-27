@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>VXLAN Fabric — global authorization rules</title>
+  <!--
+    Access model: share-by-link. A network's id is a long random string and the
+    URL is the capability — anyone holding it may read and edit that network.
+    (End-user OIDC is feature-flagged off for this org, so there are no accounts.)
+
+    Per-network rules (the selector-scoped writes the app issues) are written
+    into each network's own data.html by templates/new-network.html. These
+    global rules only hide platform internals and enable creation.
+
+    The host's default-GET mode is "allow": the calculator, its assets and the
+    /n/:id/ route shells are public. `action` values must be lowercase.
+  -->
+</head>
+<body>
+
+<!-- Platform internals and templates are not browsable. -->
+<div hidden itemscope itemtype="https://pagelove.org/AuthorizationRule">
+  <meta itemprop="actor" content="*">
+  <meta itemprop="resource" content="/platform/*">
+  <meta itemprop="resource" content="/templates/*">
+  <meta itemprop="method" content="GET">
+  <meta itemprop="action" content="deny">
+</div>
+
+<!-- Anyone may create a network by POSTing to the template. -->
+<div hidden itemscope itemtype="https://pagelove.org/AuthorizationRule">
+  <meta itemprop="actor" content="*">
+  <meta itemprop="resource" content="/templates/new-network.html">
+  <meta itemprop="method" content="POST">
+  <meta itemprop="action" content="allow">
+</div>
+
+<!--
+  Templated creation writes the new document at <base href>, and the platform
+  checks the requester may PUT there — so PUT must be granted. Direct client
+  PUTs are confined by the guard trigger (platform/triggers.html): a
+  whole-document PUT is refused, and selector PUTs are limited to the
+  allocation / settings forms the app issues. Nobody can DELETE or MOVE a
+  network document: no rule grants it.
+-->
+<div hidden itemscope itemtype="https://pagelove.org/AuthorizationRule">
+  <meta itemprop="actor" content="*">
+  <meta itemprop="resource" content="/networks/*/data.html">
+  <meta itemprop="method" content="PUT">
+  <meta itemprop="action" content="allow">
+</div>
+
+</body>
+</html>

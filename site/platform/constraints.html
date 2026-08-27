@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>VXLAN Fabric — shape constraints</title>
+  <!--
+    Closed shapes for the two writable regions of a network document.
+    A closed shape rejects (422) any element or attribute not explicitly
+    permitted, so a visitor can add allocations but can never smuggle in an
+    AuthorizationRule, a <script>, or a stray attribute.
+    The template output must conform to these too.
+  -->
+</head>
+<body>
+
+<!-- The allocation register -->
+<div itemscope itemtype="https://pagelove.org/ShapeConstraint">
+  <meta itemprop="resource" content="/networks/*/data.html">
+  <meta itemprop="selector" content="#allocations">
+  <code itemprop="permit">li[itemscope][itemtype="urn:vxlan-fabric:Allocation"][id]</code>
+  <code itemprop="permit">meta[itemprop="network"][content]</code>
+  <code itemprop="permit">meta[itemprop="subnet"][content]</code>
+  <code itemprop="permit">meta[itemprop="mask"][content]</code>
+  <code itemprop="permit">meta[itemprop="mode"][content]</code>
+  <code itemprop="permit">meta[itemprop="vrfId"][content]</code>
+  <code itemprop="permit">meta[itemprop="name"][content]</code>
+  <code itemprop="permit">meta[itemprop="notes"][content]</code>
+  <code itemprop="permit">meta[itemprop="created"][content]</code>
+</div>
+
+<!-- Network settings -->
+<div itemscope itemtype="https://pagelove.org/ShapeConstraint">
+  <meta itemprop="resource" content="/networks/*/data.html">
+  <meta itemprop="selector" content="#network">
+  <code itemprop="permit">[itemscope]</code>
+  <code itemprop="permit">[itemtype="urn:vxlan-fabric:Network"]</code>
+  <code itemprop="permit">meta[itemprop="id"][content]</code>
+  <code itemprop="permit">meta[itemprop="name"][content]</code>
+  <code itemprop="permit">meta[itemprop="dcId"][content]</code>
+  <code itemprop="permit">meta[itemprop="path"][content]</code>
+  <code itemprop="permit">meta[itemprop="created"][content]</code>
+</div>
+
+</body>
+</html>

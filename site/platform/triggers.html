@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>VXLAN Fabric — triggers</title>
+  <!--
+    Request guards that run before core processing.
+
+    Network documents (/networks/<id>/data.html) contain their own
+    AuthorizationRules, and rules are discovered host-wide. So the one thing
+    that must never happen is a visitor writing an arbitrary document there.
+    Only the platform's own templated-creation write may do that — and it is
+    distinguishable: it is an internal request without the edge-added headers
+    (x-forwarded-for, x-azure-ref, user-agent) every client request carries.
+  -->
+</head>
+<body>
+
+<!--
+  T1 — Direct PUTs to a network document are confined to the forms the app
+  uses: replacing one allocation, or one settings value. Whole-document PUTs
+  and anything else are refused. Templated creation (no x-forwarded-for) is
+  untouched.
+-->
+<div itemscope itemtype="https://pagelove.org/Trigger">
+  <meta itemprop="resource" content="/networks/*/data.html">
+  <meta itemprop="method" content="PUT">
+  <div itemprop="when" itemscope itemtype="https://pagelove.org/Sessel">
+    <script itemprop="source" type="text/sessel">
+@schema Context url("https://pagelove.org/Context");
+Context.request.headers["x-forwarded-for"] != null
+    </script>
+  </div>
+  <div itemprop="action" itemscope itemtype="https://pagelove.org/Sessel">
+    <script itemprop="source" type="text/sessel">
+@schema HTTPResponse url("https://pagelove.org/HTTPResponse");
+@schema Context url("https://pagelove.org/Context");
+let sel = Context.request.selector;
+if (sel == null) {
+  throw new HTTPResponse { status: 403, message: "Network documents cannot be replaced wholesale. Create networks with the app and edit them element by element." }
+}
+let allowed = sel.matches("^#allocations > li#[A-Za-z0-9_-]+$") || sel.matches("^#network > meta\\[itemprop='(name|dcId)'\\]$");
+if (!allowed) {
+  throw new HTTPResponse { status: 403, message: "Selector '#{sel}' is not an editable part of a network document." }
+}
+true
+    </script>
+  </div>
+</div>
+
+<!--
+  T2 — An allocation written into a network document must claim that network's
+  id (the second path segment). This is what scopes the uniqueness check to the
+  right network and stops an allocation being mis-filed elsewhere.
+  The check is a fail-closed substring match on the exact meta the app emits.
+-->
+<div itemscope itemtype="https://pagelove.org/Trigger">
+  <meta itemprop="resource" content="/networks/*/data.html">
+  <meta itemprop="method" content="POST">
+  <meta itemprop="method" content="PUT">
+  <div itemprop="when" itemscope itemtype="https://pagelove.org/Sessel">
+    <script itemprop="source" type="text/sessel">
+@schema Context url("https://pagelove.org/Context");
+Context.request.body.contains('itemtype="urn:vxlan-fabric:Allocation"')
+    </script>
+  </div>
+  <div itemprop="action" itemscope itemtype="https://pagelove.org/Sessel">
+    <script itemprop="source" type="text/sessel">
+@schema HTTPResponse url("https://pagelove.org/HTTPResponse");
+@schema Context url("https://pagelove.org/Context");
+let parts = Context.request.path.split("/");
+let id = parts[2];
+let needle = 'itemprop="network" content="' + id + '"';
+if (!Context.request.body.contains(needle)) {
+  throw new HTTPResponse { status: 422, message: "This allocation does not belong to network '#{id}'." }
+}
+true
+    </script>
+  </div>
+</div>
+
+</body>
+</html>

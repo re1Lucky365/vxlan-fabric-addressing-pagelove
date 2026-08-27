@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:p="https://pagelove.org/1.0" p:template="text/liquid">
+<head>
+  <meta charset="UTF-8">
+  {% assign id = 20 | random: lower: true, digits: true %}
+  {% assign path = "/networks/" | append: id | append: "/data.html" %}
+  {% assign title = request.body.name | strip | escape | default: "Untitled network" %}
+  {% assign dc = request.body.dcId | strip | escape | default: "1" %}
+  <title>{{ title }} — network data</title>
+  <base href="{{ path }}">
+  <!--
+    Templated creation: anyone POSTs {name, dcId} here; the platform renders
+    this document and stores it at <base href>, then answers 301. The id is a
+    20-character random string — the URL is the capability. The stored
+    template itself must not be discovered as live rule/Network items, so
+    every itemtype below is emitted through Liquid.
+  -->
+</head>
+<body>
+<h1>{{ title }}</h1>
+<p>Network data for <code>{{ id }}</code>. Open it in the app: <a href="/n/{{ id }}/">/n/{{ id }}/</a></p>
+
+<!-- Settings -->
+<div id="network" itemscope itemtype="{{ 'urn:vxlan-fabric:Network' }}">
+  <meta itemprop="id" content="{{ id }}">
+  <meta itemprop="name" content="{{ title }}">
+  <meta itemprop="dcId" content="{{ dc }}">
+  <meta itemprop="path" content="{{ path }}">
+  <meta itemprop="created" content="{{ 'now' | date: '%Y-%m-%dT%H:%M:%SZ' }}">
+</div>
+
+<!-- Allocation register -->
+<ul id="allocations"></ul>
+
+<!-- Who may do what to THIS document: anyone holding the link. -->
+<div id="rules" hidden>
+  <div itemscope itemtype="{{ 'https://pagelove.org/AuthorizationRule' }}">
+    <meta itemprop="actor" content="*">
+    <meta itemprop="resource" content="{{ path }}">
+    <meta itemprop="method" content="GET">
+    <meta itemprop="action" content="allow">
+  </div>
+  <div itemscope itemtype="{{ 'https://pagelove.org/AuthorizationRule' }}">
+    <meta itemprop="actor" content="*">
+    <meta itemprop="resource" content="{{ path }}">
+    <meta itemprop="method" content="POST">
+    <meta itemprop="selector" content="#allocations">
+    <meta itemprop="action" content="allow">
+  </div>
+  <div itemscope itemtype="{{ 'https://pagelove.org/AuthorizationRule' }}">
+    <meta itemprop="actor" content="*">
+    <meta itemprop="resource" content="{{ path }}">
+    <meta itemprop="method" content="PUT">
+    <meta itemprop="method" content="DELETE">
+    <meta itemprop="selector" content="#allocations > li">
+    <meta itemprop="action" content="allow">
+  </div>
+  <div itemscope itemtype="{{ 'https://pagelove.org/AuthorizationRule' }}">
+    <meta itemprop="actor" content="*">
+    <meta itemprop="resource" content="{{ path }}">
+    <meta itemprop="method" content="PUT">
+    <meta itemprop="selector" content="#network > meta">
+    <meta itemprop="action" content="allow">
+  </div>
+</div>
+</body>
+</html>
